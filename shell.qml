@@ -31,14 +31,15 @@ ShellRoot {
 	property string app: "firefox"	
 	property bool pomodoro: false
 	property int notifIndex: 0 //Oldest present notification
-	
+	property string wifiStrength: (Networking.connectivity == NetworkConnectivity.Full) ? '󰤨' : (Networking.connectivity == NetworkConnectivity.Limited) ? '󰤟' : (Networking.connectivity == NetworkConnectivity.None) ? '󰤯' : '?'
+
 		PanelWindow {
 			id: bar
 			anchors.top: true	
 			anchors.right: true
 			anchors.left: true
 			implicitHeight: 40	
-			color: white
+			color: "transparent"
 			focusable: true	
 //			RowLayout {
 //				spacing: 10
@@ -192,22 +193,66 @@ ShellRoot {
 					running: false
 				}	
 
-				MouseArea {
-					Text {
-						id: wifiText
-						color: green 	
+//				ListModel {
+//					id: dynamicBarModel
+//					ListElement { text: (Networking.connectivity == NetworkConnectivity.Full) ? '󰤨' : (Networking.connectivity == NetworkConnectivity.Limited) ? '󰤟' : (Networking.connectivity == NetworkConnectivity.None) ? '󰤯' : '?'; color: "green"; press: "wifiMenu"}
+//				}
+//
+//				RowLayout {
+//					spacing: 5
+//					Repeater {
+//						id: dynamicBarElements
+//						model: dynamicBarModel
+//						delegate: MouseArea {
+//							Layout.fillWidth: true
+//							height: 25	
+//							Text {
+//								anchors.fill: parent
+//								text: model.text
+//								color: model.color
+//							}
+//						}
+//					}
+//				}	
+
+	Loader {
+		id: wifiLoader
+		sourceComponent: wifiIndicator
+	}
+
+	Component {
+		id: wifiIndicator
+		MouseArea {
+			width: 20
+			height: 20
+			onPressed: {
+				wifiMenu.running = true
+			}
+			Text {
+				text: (Networking.connectivity == NetworkConnectivity.Full) ? "󰤨" : (Networking.connectivity == NetworkConnectivity.Limited) ? "󰤟" : (Networking.connectivity == NetworkConnectivity.None) ? "󰤯" : '?'
+				color: green
+				font.pixelSize: 19
+				anchors.centerIn: parent
+			}	
+		}
+	}
+
+//				MouseArea {
+//					Text {
+//						id: wifiText	
+//						color: green 	
 //						width: 12
 //						height: 20
-						Layout.fillWidth: true
-						font.pixelSize: 19
-						text: (Networking.connectivity == NetworkConnectivity.Full) ? "󰤨" : (Networking.connectivity == NetworkConnectivity.Limited) ? "󰤟" : (Networking.connectivity == NetworkConnectivity.None) ? "󰤯" : "?"
-					}
-					Layout.preferredWidth: 20
-					height: 25
-					onPressed: {
-						wifiMenu.running = true
-					}
-				}
+//						Layout.fillWidth: true
+//						font.pixelSize: 19
+//						text: (Networking.connectivity == NetworkConnectivity.Full) ? "󰤨" : (Networking.connectivity == NetworkConnectivity.Limited) ? "󰤟" : (Networking.connectivity == NetworkConnectivity.None) ? "󰤯" : '?'
+//					}
+//					Layout.preferredWidth: 20
+//					height: 25
+//					onPressed: {
+//						wifiMenu.running = true
+//					}
+//				}
 				
 				Process {
 					id: wifiMenu
@@ -328,6 +373,8 @@ ShellRoot {
 //							anchors.fill: parent
 							anchors.left: parent.left
 							anchors.leftMargin: 5		
+							anchors.top: parent.top
+							anchors.topMargin: 2
 							Repeater {
 								model: server.trackedNotifications		
 								Layout.fillWidth: true
@@ -335,7 +382,7 @@ ShellRoot {
 									width: 9
 									height: 9
 									rotation: 45
-									color: notifIndex == index ? black : white
+									color: notifIndex == index ? white : black 
 									border.color: white
 									border.width: 1
 									
@@ -486,13 +533,22 @@ ShellRoot {
 //	}
 //
 ////  GlobalShortcut {
-//    appid: "quickshell"ble
+//    appid: "quickshell"
 //    name: "pieMenuOff"
 //    onPressed: {	
 //			pieMenu.visible = false
 //			launchApp.running = true
 //		}	
 //	}
+
+	GlobalShortcut {
+		appid: "quickshell"
+		name: "loadAudio"
+		onPressed: {
+			audioLoader.loading = true
+			audioCount.running = true
+		}
+	}
 
 	NotificationServer {
 		id: server
