@@ -210,7 +210,7 @@ ShellRoot {
 		Text {
 			width: 30
 			height: 20
-			color: yellow
+			color: audioTracker.objects[0].audio.muted ? grey : yellow
 			font { pixelSize: 16; family: "JetBrains Mono"; bold: true}
 			text: Math.round(audioTracker.objects[0].audio.volume * 100) + "%"
 		}
