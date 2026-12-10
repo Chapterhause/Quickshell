@@ -208,12 +208,18 @@ ShellRoot {
 	Component {
 		id: audioIndicator
 		Text {
-			width: 20
-			height: 25
+			width: 30
+			height: 20
 			color: yellow
-			font { pixelSize: 17; family: "JetBrains Mono"}
-			text: Pipewire.defaultAudioSink.audio.volume + "%"
+			font { pixelSize: 16; family: "JetBrains Mono"; bold: true}
+			text: Math.round(audioTracker.objects[0].audio.volume * 100) + "%"
 		}
+	}
+	
+	//PwNodes like defaultAudioSink have to be bound to an object of type PwObjectTracker to have certain values like volume exposed
+	PwObjectTracker {
+		id: audioTracker
+		objects: Pipewire.defaultAudioSink
 	}
 				
 				Process {
