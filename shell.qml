@@ -261,6 +261,17 @@ ShellRoot {
 						} 
 					}
 				}
+				
+				Loader {
+					id: notifLoader
+					sourceComponent: server.trackedNotifications.values.length == 0 ? nullComp : notifs
+				}
+				Component {
+					id: nullComp
+					Rectangle {
+						width: 0
+					}
+				}
 			}
 			
 					Timer {	
@@ -316,16 +327,14 @@ ShellRoot {
 							pomodoro = false
 							clock.color = white
 						}
-					}	
+					}		
 				}	
 			
-			
-			Rectangle {
-				id: notifs
-				anchors.left: barContent.right
-				anchors.leftMargin: 100
-				implicitWidth: 600
-				implicitHeight: 40
+				Component	{
+					id: notifs
+			Rectangle {		
+				implicitWidth: 150
+				implicitHeight: 20
 				color: "transparent"
 
 				RowLayout {
@@ -334,9 +343,9 @@ ShellRoot {
 						id: notifSwitcher
 						color: black
 						bottomLeftRadius: 10
-						visible: server.trackedNotifications.values == "" ? false : true
-						height: 40
-						width: 20
+						visible: true
+						implicitHeight: 20
+						implicitWidth: 20
 						ColumnLayout {
 //							anchors.fill: parent
 							anchors.left: parent.left
@@ -357,7 +366,13 @@ ShellRoot {
 									Timer {
 										running: true
 										interval: 5000
-										onTriggered: { notifIndex = 0; modelData.dismiss()} 
+										onTriggered: { 
+											notifIndex = 0 
+											if (server.trackedNotifications.values.length == 0) {
+												notifLoader.sourceComponent = null
+											}
+											modelData.dismiss()
+										} 
 									}
 									MouseArea {
 										anchors.fill: parent
@@ -369,9 +384,9 @@ ShellRoot {
 					}
 					
 					Rectangle {	
-						visible: server.trackedNotifications.values == "" ? false : true	
-						height: 40
-						width: 200
+						visible: true	
+						height: 20
+						width: 130
 						id: notifCard	
 						anchors.horizontalCenter: parent
 						topRightRadius: 0
@@ -391,17 +406,17 @@ ShellRoot {
 //							}
 					
 							ColumnLayout {	
-								implicitHeight: parent.height - 5
-								implicitWidth: notifCard.width
-								spacing: 10
+								anchors.centerIn: parent
+								height: 35
+								spacing: 15
 
 								Text { 		
 									text: server.trackedNotifications.values[notifIndex].summary
-									Layout.preferredWidth: notifCard.width	
+									Layout.preferredWidth: notifCard.width		
 									height: 5
-									topPadding: 2
-									leftPadding: 8
-									bottomPadding: 8
+//									topPadding: 2
+//									leftPadding: 8
+//									bottomPadding: 8
 									color: white
 									elide: Text.ElideRight
 									font.bold: true	
@@ -411,8 +426,9 @@ ShellRoot {
 								Text {	
 									id: body
 //									topPadding: 14
-									leftPadding: 8
-									Layout.preferredWidth: notifCard.width 
+//									leftPadding: 8
+									height: 5
+									Layout.preferredWidth: 120
 									text: server.trackedNotifications.values[notifIndex].body
 									color: white
 									anchors.centerIn: parent
@@ -423,6 +439,7 @@ ShellRoot {
 					}
 				}
 			}
+		}
 
 	GlobalShortcut {
 		appid: "quickshell"
