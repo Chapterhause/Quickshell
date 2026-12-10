@@ -8,6 +8,7 @@ import QtQuick.Controls
 import Quickshell.Services.Notifications
 import Quickshell.Services.UPower 
 import Quickshell.Networking
+import Quickshell.Services.Pipewire
 
 ShellRoot {	
 	property int volume
@@ -27,11 +28,9 @@ ShellRoot {
 	property string yellow: "#D79921"
 	property string green: "#98971A"
 	
-	property string wallpaper: "paintForest"	
-	property string app: "firefox"	
+//	property string wallpaper: "paintForest"		
 	property bool pomodoro: false
-	property int notifIndex: 0 //Oldest present notification
-	property string wifiStrength: (Networking.connectivity == NetworkConnectivity.Full) ? '󰤨' : (Networking.connectivity == NetworkConnectivity.Limited) ? '󰤟' : (Networking.connectivity == NetworkConnectivity.None) ? '󰤯' : '?'
+	property int notifIndex: 0 //0 = Oldest present notification	
 
 		PanelWindow {
 			id: bar
@@ -41,22 +40,12 @@ ShellRoot {
 			implicitHeight: 40	
 			color: "transparent"
 			focusable: true	
-//			RowLayout {
-//				spacing: 10
-//				anchors.fill: parent
-//				anchors.centerIn: parent
-//				Rectangle {
-//					id: filler
-//					implicitWidth: 600
-//					implicitHeight: 40
-//					color: "transparent" 
-//				}
 
 				Rectangle { 
 					id: barContent
-					x: 600
+					anchors.centerIn: parent
 					implicitHeight: 40
-					implicitWidth: 240
+					implicitWidth: barLayout.implicitWidth + 70
 					color: black
 					gradient: Gradient {
 	//				orientation: Gradient.Horizontal
@@ -67,9 +56,10 @@ ShellRoot {
 					bottomLeftRadius: 10
 		
 			  	RowLayout {
-				    anchors.fill: parent
+						id: barLayout
+						anchors.fill: parent
 						anchors.margins: 8
-						spacing: 20
+						spacing: 15
 
 						RowLayout {
 							Layout.preferredWidth: 30
@@ -191,32 +181,10 @@ ShellRoot {
 					id: lowBatWarning
 					command: ["sh", "-c", "notify-send 'Only at " + batLevel + "%' 'Low battery - Charging recommended'"]
 					running: false
-				}	
-
-//				ListModel {
-//					id: dynamicBarModel
-//					ListElement { text: (Networking.connectivity == NetworkConnectivity.Full) ? '󰤨' : (Networking.connectivity == NetworkConnectivity.Limited) ? '󰤟' : (Networking.connectivity == NetworkConnectivity.None) ? '󰤯' : '?'; color: "green"; press: "wifiMenu"}
-//				}
-//
-//				RowLayout {
-//					spacing: 5
-//					Repeater {
-//						id: dynamicBarElements
-//						model: dynamicBarModel
-//						delegate: MouseArea {
-//							Layout.fillWidth: true
-//							height: 25	
-//							Text {
-//								anchors.fill: parent
-//								text: model.text
-//								color: model.color
-//							}
-//						}
-//					}
-//				}	
+				}		
 
 	Loader {
-		id: wifiLoader
+		id: flexLoader
 		sourceComponent: wifiIndicator
 	}
 
@@ -229,30 +197,24 @@ ShellRoot {
 				wifiMenu.running = true
 			}
 			Text {
-				text: (Networking.connectivity == NetworkConnectivity.Full) ? "󰤨" : (Networking.connectivity == NetworkConnectivity.Limited) ? "󰤟" : (Networking.connectivity == NetworkConnectivity.None) ? "󰤯" : '?'
+				text: (Networking.connectivity == NetworkConnectivity.Full) ? "󰤨 " : (Networking.connectivity == NetworkConnectivity.Limited) ? "󰤟 " : (Networking.connectivity == NetworkConnectivity.None) ? "󰤯 " : '?'
 				color: green
 				font.pixelSize: 19
 				anchors.centerIn: parent
 			}	
 		}
 	}
-
-//				MouseArea {
-//					Text {
-//						id: wifiText	
-//						color: green 	
-//						width: 12
-//						height: 20
-//						Layout.fillWidth: true
-//						font.pixelSize: 19
-//						text: (Networking.connectivity == NetworkConnectivity.Full) ? "󰤨" : (Networking.connectivity == NetworkConnectivity.Limited) ? "󰤟" : (Networking.connectivity == NetworkConnectivity.None) ? "󰤯" : '?'
-//					}
-//					Layout.preferredWidth: 20
-//					height: 25
-//					onPressed: {
-//						wifiMenu.running = true
-//					}
-//				}
+	
+	Component {
+		id: audioIndicator
+		Text {
+			width: 20
+			height: 25
+			color: yellow
+			font { pixelSize: 17; family: "JetBrains Mono"}
+			text: Pipewire.defaultAudioSink.audio.volume + "%"
+		}
+	}
 				
 				Process {
 					id: wifiMenu
@@ -455,98 +417,22 @@ ShellRoot {
 					}
 				}
 			}
-	
-//	PanelWindow {
-//		id: pAnchor	
-//		color: "transparent"
-//		anchors.top: true
-//		anchors.right: true			
-//	}
-//
-//	PopupWindow {
-//		id: pieMenu		
-//		anchor.window: pAnchor
-//		anchor.gravity: Edges.Top | Edges.Left
-//		implicitWidth: 1400
-//		implicitHeight: 1000 
-//		visible: false
-//		color: "transparent"
-//			Repeater {
-//				id: rep	
-//				model: ["firefox", "nemo", "blender", "obsidian", "rawtherapee", "sioyek"]	
-//    		delegate: Item {
-//					id: element
-//					height: 500
-//					width: 160
-//					y: -50
-//					x: 625
-//        	transformOrigin: Item.Bottom
-//        	rotation: 360 / rep.model.length * index
-//					
-//					MouseArea {
-//						id: pieButton
-//						anchors.fill: parent	
-//						hoverEnabled: true
-//						onEntered: {
-//							app = modelData		
-//						}
-//						
-//						Rectangle {	
-//							color: black
-//							anchors.centerIn: element
-//							y: 400
-//							width: 150
-//							height: 20
-//							radius: 20	
-//							rotation: -element.rotation
-//							
-//							Text {
-//								text: modelData
-//								anchors.centerIn: parent
-//								color: modelData == app ? blue : white
-//								font.pixelSize: 17 	
-//							} 
-//						}
-//						anchors.horizontalCenter: parent.horizontalCenter
-//					}
-//    		}
-//			}
-			
-//	}
-
-//	Process {
-//		id: launchApp
-//		command: [ "sh", "-c", app ]
-//		running: false
-//	}
-//
-//	GlobalShortcut {
-//    appid: "quickshell"
-//    name: "pieMenuOn"
-//    onPressed: {	
-//			pieMenu.visible = true	
-//		}	
-//		onReleased: {	
-//			launchApp.running = pieMenu.visible ? true : false
-//			pieMenu.visible = false
-//		}
-//	}
-//
-////  GlobalShortcut {
-//    appid: "quickshell"
-//    name: "pieMenuOff"
-//    onPressed: {	
-//			pieMenu.visible = false
-//			launchApp.running = true
-//		}	
-//	}
 
 	GlobalShortcut {
 		appid: "quickshell"
 		name: "loadAudio"
 		onPressed: {
-			audioLoader.loading = true
-			audioCount.running = true
+			flexLoader.sourceComponent = audioIndicator
+			audioTime.running = true
+		}
+	}
+
+	Timer {
+		id: audioTime
+		running: false
+		interval: 3000
+		onTriggered: {
+			flexLoader.sourceComponent = wifiIndicator
 		}
 	}
 
@@ -559,84 +445,6 @@ ShellRoot {
 			n.tracked = true	
 		}
 	}
-
-//	PanelWindow {
-//		id: fillerWindow
-//		anchors.bottom: true
-//		anchors.left: true
-//		anchors.top: true
-//		implicitWidth: 100
-//		color: "transparent"
-//	}
-
-//	PanelWindow {
-//		id: notifyWindow		
-//		anchors.right: true
-//		anchors.bottom: true		
-//		anchors.top: true
-//		margins.top: 50
-//
-//		implicitWidth: 100
-//		implicitHeight: 500
-//		color: "transparent" 
-//
-//		ColumnLayout {
-//			width: parent.width		
-//			spacing: 10
-//
-//			Repeater {
-//				id: cards
-//				model: server.trackedNotifications
-//				delegate: Rectangle {
-//					required property var modelData
-//					width: parent.width	
-//					height: 50
-//					radius: 10	
-//					border.color: white
-//					border.width: 2
-//					color: black
-//
-//					Timer {
-//						running: true
-//						interval: 5000
-//						onTriggered: modelData.dismiss()
-//					}
-//
-//					MouseArea {
-//						anchors.fill: parent
-//						onClicked: {
-//							modelData.dismiss()
-//						}
-//				
-//						ColumnLayout {	
-//							width: parent.width	
-//							spacing: 2
-//							
-//							Text { 	
-//								topPadding: 5
-//								leftPadding: 8
-//								text: modelData.summary
-//								width: parent.width
-//								color: white
-//								font.bold: true
-//								font.family: "JetBrains Mono"
-//								elide: Text.ElideRight
-//							}
-//	
-//							Text {
-//								leftPadding: 8
-//								visible: text !== ""
-//								width: parent.width
-//								text: modelData.body
-//								color: white
-//								font.family: "JetBrains Mono"
-//								wrapMode: Text.WordWrap	
-//							}
-//						}	
-//					}
-//				}
-//			}
-// }
 }
 
 }
