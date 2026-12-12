@@ -30,6 +30,7 @@ ShellRoot {
 	
 //	property string wallpaper: "paintForest"		
 	property bool pomodoro: false
+	property bool isBreak: false
 	property int notifIndex: 0 //0 = Oldest present notification	
 
 		PanelWindow {
@@ -62,11 +63,10 @@ ShellRoot {
 						spacing: 15
 
 						RowLayout {
-							Layout.preferredWidth: 30
+							Layout.preferredWidth: 25
 							spacing: 3
 					   	Repeater {
 					      model: 5
-					
 					      Rectangle {
 					        property var ws: Hyprland.workspaces.values.find(w => w.id === index + 1)
 									property bool isActive: Hyprland.focusedWorkspace?.id === (index + 1)
@@ -228,37 +228,61 @@ ShellRoot {
 					command: ["sh", "-c", "notify-send 'Available Networks' '" + Networking.devices + "'"]
 				}		
 
-				MouseArea {	
-					Layout.preferredWidth: 60
-					height: 20
-					onPressed: {
-						if (!pomodoro) {							
+				Loader {
+					id: clockLoader
+					sourceComponent: timeDisplay
+				}
+
+				Component {
+					id: timeDisplay
+					MouseArea {		
+						width: 60
+						height: 20
+						onPressed: {
 							pomodoro = true
 							pomStartNotif.running = true
 							pomWork.running = true
-							clock.text = " "
+							clockLoader.sourceComponent = timeHide	
+						}	
+						Text {
+							anchors.centerIn: parent	
+							id: clock
+							color: white 
+							Layout.preferredWidth: 100
+							Layout.fillWidth: true
+							font { pixelSize: 16; bold: true; family: "JetBrains Mono" }
+							text: Qt.formatDateTime(new Date(), "HH:mm:ss") 
 						}
-						else {
+						Timer {	
+							interval: 1000
+							running: !pomodoro
+							repeat: true
+							onTriggered: { clock.text = Qt.formatDateTime(new Date(), "HH:mm:ss") }
+						}
+					}
+				}
+
+				Component {
+					id: timeHide
+					MouseArea {	
+						width: 10
+						height: 20
+						onPressed: { 
 							pomodoro = false
 							pomWork.running = false 
 							pomBreak.running = false 
-							clock.color = white 
+							pomBreak = false
 							pomAbortNotif.running = true
+							clockLoader.sourceComponent = timeDisplay
 						}
-					}	
-					Text {
-						anchors.centerIn: parent	
-						id: clock
-						color: white 
-						Layout.preferredWidth: 100
-						Layout.fillWidth: true
-						font { pixelSize: 16; bold: true; family: "JetBrains Mono" }
-						text: Qt.formatDateTime(new Date(), "HH:mm:ss")
-						ToolTip {
-							visible: hover
-							text: "Test"
-							delay: 10
-						} 
+						Text {
+							id: hideText
+							text: "󰥔 "
+							font {pixelSize: 19}
+							color: isBreak ? green : grey
+							anchors.centerIn: parent
+						}
+						
 					}
 				}
 				
@@ -278,7 +302,7 @@ ShellRoot {
 						interval: 1000
 						running: !pomodoro
 						repeat: true
-						onTriggered: clock.text = Qt.formatDateTime(new Date(), "HH:mm:ss") 
+						onTriggered: { clock.text = Qt.formatDateTime(new Date(), "HH:mm:ss") }
 					}
 	
 					Timer {
@@ -289,7 +313,7 @@ ShellRoot {
 						onTriggered: {
 							pomBreakNotif.running = true
 							pomBreak.running = true	
-							clock.color = green
+							isBreak = true
 						}
 					}
 	
@@ -325,7 +349,8 @@ ShellRoot {
 						onTriggered: {
 							pomEndNotif.running = true	
 							pomodoro = false
-							clock.color = white
+							isBreak = false
+							clockLoader.sourceComponent = timeDisplay
 						}
 					}		
 				}	
@@ -394,7 +419,10 @@ ShellRoot {
 						radius: 10
 						bottomLeftRadius: 0
 						color: black
-	
+//						gradient: Gradient {
+//							GradientStop { position: -1.8; color: green }
+//		        	GradientStop { position: 0.4; color: black }
+//						}			
 	
 						MouseArea {
 							anchors.fill: notifCard
@@ -407,7 +435,7 @@ ShellRoot {
 					
 							ColumnLayout {	
 								anchors.centerIn: parent
-								height: 35
+								height: bar.height
 								spacing: 15
 
 								Text { 		
