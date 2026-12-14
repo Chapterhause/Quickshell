@@ -271,7 +271,7 @@ ShellRoot {
 							pomodoro = false
 							pomWork.running = false 
 							pomBreak.running = false 
-							pomBreak = false
+							isBreak = false	
 							pomAbortNotif.running = true
 							clockLoader.sourceComponent = timeDisplay
 						}
@@ -307,7 +307,7 @@ ShellRoot {
 	
 					Timer {
 						id: pomWork
-						interval: 1500000 //1500000 = 25 min
+						interval: 1500000//1500000 = 25 min
 						running: false 
 						repeat: false
 						onTriggered: {
@@ -343,7 +343,7 @@ ShellRoot {
 					
 					Timer {
 						id: pomBreak
-						interval: 300000 //300000 = 5 min
+						interval: 300000//300000 = 5 min
 						running: false
 						repeat: false	
 						onTriggered: {
